@@ -10,13 +10,13 @@
 <text x="0" y="102" class="label">hono</text>
 <text x="0" y="116" class="note">node v26.13.0, Vite+ 1.0.0</text>
 <rect x="110" y="86" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="97" text-anchor="end" class="value">49.1 s</text>
-<rect x="110" y="104" width="103.0" height="14" rx="3" class="ours"/>
-<text x="720" y="115" text-anchor="end" class="value">9.7 s</text>
+<text x="720" y="97" text-anchor="end" class="value">45.8 s</text>
+<rect x="110" y="104" width="124.6" height="14" rx="3" class="ours"/>
+<text x="720" y="115" text-anchor="end" class="value">11.0 s</text>
 <text x="0" y="150" class="label">crush</text>
 <text x="0" y="164" class="note">node v26.13.0, Vite+ 1.7.0</text>
 <rect x="110" y="134" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="145" text-anchor="end" class="value">25.8 s</text>
-<rect x="110" y="152" width="259.9" height="14" rx="3" class="ours"/>
-<text x="720" y="163" text-anchor="end" class="value">12.9 s</text>
+<text x="720" y="145" text-anchor="end" class="value">24.3 s</text>
+<rect x="110" y="152" width="263.3" height="14" rx="3" class="ours"/>
+<text x="720" y="163" text-anchor="end" class="value">12.3 s</text>
 </svg>

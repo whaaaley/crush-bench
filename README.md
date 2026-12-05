@@ -20,7 +20,7 @@ vp run chart
 
 ## Workloads
 
-From `src/workloads.ts`, each a fresh clone in the system temp folder's `crush-bench/`, outside this repository so each project installs with its own pnpm, with crush linked, StrykerJS added and the configs from its `workloads/` folder copied in:
+From `src/workloads.ts`, each a fresh clone in a new private `crush-bench-` folder under the system temp folder, outside this repository so each project installs with its own pnpm, with crush linked, StrykerJS added and the configs from its `workloads/` folder copied in:
 
 - **hono:** hono at `676c8f8`, with the one test file `src/utils/url.test.ts`.
 - **crush:** the crush checkout beside this one at its current commit, with the one test file `src/utils/ast.test.ts`.
@@ -31,14 +31,15 @@ Intel Core i7-8700K on 4 cores, crush `f3a5ace` and StrykerJS 10.1.1, measured 2
 
 | Project | Runtime                   | crush runs          | StrykerJS runs      | crush fastest | StrykerJS fastest |
 | ------- | ------------------------- | ------------------- | ------------------- | ------------: | ----------------: |
-| hono    | Node 26.13.0, Vite+ 1.0.0 | 9.80, 10.48, 9.72   | 49.08, 53.58, 57.82 |          9.72 |             49.08 |
-| crush   | Node 26.13.0, Vite+ 1.7.0 | 12.91, 13.59, 12.96 | 25.84, 27.84, 28.08 |         12.91 |             25.84 |
+| hono    | Node 26.13.0, Vite+ 1.0.0 | 10.97, 11.81, 13.03 | 52.66, 45.75, 49.42 |         10.97 |             45.75 |
+| crush   | Node 26.13.0, Vite+ 1.7.0 | 12.83, 13.13, 12.31 | 24.32, 28.52, 28.84 |         12.31 |             24.32 |
 
 ## Method
 
 - **Same sources.** crush plans every source and judges what the test file reaches, and StrykerJS mutates every non-test source and runs only the tests covering each mutant.
 - **Whole runs.** crush's run is a record then a judge; StrykerJS's is `stryker run` with its Vitest runner, per-test coverage, concurrency 4 and incremental runs off. Each starts with no saved output.
 - **Fresh processes.** Every run is its own process, and the fastest of the runs counts.
+- **One Node.** A `vp` run nested in `vp run bench` keeps the bench's Node, so every project runs on that one, which the chart names.
 - **One test file.** A whole hono suite under StrykerJS takes hours per run, so each project takes one test file.
 - **Different changes.** crush removes branches as well as changing values, so the two tools judge different change sets, and the times compare whole runs, not the cost of each change.
 

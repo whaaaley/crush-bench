@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { closeSync, cpSync, mkdirSync, openSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, cpSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,14 +12,17 @@ if (!Number.isSafeInteger(runs) || runs < 1) throw new Error(`BENCH_RUNS must be
 
 const crush = fileURLToPath(new URL('../../crush', import.meta.url))
 // The clones sit outside this repository, since each project installs with its own pnpm, which this workspace's would override.
-const workRoot = join(tmpdir(), 'crush-bench')
+// A fresh private folder per run, so no other user can plant a path the bench then clears or writes through.
+const workRoot = mkdtempSync(join(tmpdir(), 'crush-bench-'))
 const run = (cwd: string, command: string, args: string[]): string => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+// Matches the local vite-plus line of `vp --version`, capturing the version after its `v`.
+const vitePlusVersionPattern = /^\s*vite-plus\s+v(\S+)/m
+
 const crushCommit = run(crush, 'git', ['rev-parse', '--short', 'HEAD']).trim()
 
 // Each workload is a fresh clone at its pinned commit, with crush linked and StrykerJS added, and the configs from workloads/<name> copied in.
 const prepare = (name: string, repo: string, commit: string, add: string[]): string => {
   const cwd = `${workRoot}/${name}`
-  rmSync(cwd, { recursive: true, force: true })
   run(workRoot, 'git', ['clone', '--quiet', repo.replace('CRUSH', crush), name])
   run(cwd, 'git', ['checkout', '--quiet', commit])
   run(cwd, 'vp', ['install', '--frozen-lockfile'])
@@ -31,7 +34,7 @@ const prepare = (name: string, repo: string, commit: string, add: string[]): str
 
 // Each timed run writes its output to its own log under the work folder's logs, so a long report neither fills a buffer nor is lost.
 const secondsOf = (cwd: string, command: string, args: string[], log: string): number => {
-  const fd = openSync(`${workRoot}/logs/${log}.log`, 'w')
+  const fd = openSync(`${workRoot}/logs/${log}.log`, 'wx')
   using _file = { [Symbol.dispose]: (): void => closeSync(fd) }
   const started = performance.now()
   execFileSync(command, args, { cwd, stdio: ['ignore', fd, fd] })
@@ -54,13 +57,15 @@ const timed: Record<Tool, (cwd: string, reporter: string, log: string) => number
   },
 }
 
-rmSync(workRoot, { recursive: true, force: true })
-mkdirSync(`${workRoot}/logs`, { recursive: true })
+mkdirSync(`${workRoot}/logs`)
+console.log(`working in ${workRoot}`)
 const rows: Row[] = []
 for (const { name, repo, commit, reporter, add } of workloads) {
   const cwd = prepare(name, repo, commit, add)
-  const node = run(cwd, 'node', ['--version']).trim()
-  const [, vitePlus = 'unknown'] = /^\s*vite-plus\s+v(\S+)/m.exec(run(cwd, 'vp', ['--version'])) ?? []
+  // The runtime is read the way the timed commands run, through vp in the project, since a vp nested in this run keeps this run's Node.
+  const node = run(cwd, 'vp', ['exec', 'node', '--version']).trim()
+  const [, vitePlus] = vitePlusVersionPattern.exec(run(cwd, 'vp', ['--version'])) ?? []
+  if (!vitePlus) throw new Error(`vp --version in ${name} names no local vite-plus.`)
   for (const tool of ['crush', 'stryker'] as const) {
     const seconds: number[] = []
     for (let index = 0; index < runs; index++) seconds.push(timed[tool](cwd, reporter, `${name}-${tool}-${index + 1}`))
