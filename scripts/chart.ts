@@ -74,19 +74,19 @@ for (const workload of workloadNames) {
 
 const title = 'crush compared with StrykerJS'
 const subtitle = `Fastest of ${results.runs} runs, ${results.date}, ${results.cpu}`
-// Mid-tone colors that read on both GitHub's light and dark backgrounds.
-const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', theirs: '#8c959f', ours: '#2f81f7', step: '#ffffff', stepLater: '#424a53' })
+// Mid-tone colors that read on both GitHub's light and dark backgrounds, each later step a solid light shade so its dark name reads on either.
+const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', theirs: '#6e7781', ours: '#2f81f7', step: '#ffffff', stepLater: '#24292f', theirsLater: '#d0d7de', oursLater: '#a8cbfb' })
 const style = [
   `.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: ${palette.text} }`,
   '.title { font-size: 14px; font-weight: 600 }',
   '.note { font-size: 10px }',
   `.step, .step-later { font: 10px ui-sans-serif, system-ui, sans-serif; fill: ${palette.step} }`,
   `.step-later { fill: ${palette.stepLater} }`,
-  '.theirs.later { fill-opacity: 0.3 }',
-  '.ours.later { fill-opacity: 0.5 }',
+  `.theirs.later { fill: ${palette.theirsLater} }`,
+  `.ours.later { fill: ${palette.oursLater} }`,
   '.value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px }',
   `.heading { font-weight: 600; fill: ${palette.heading} }`,
-  `.theirs { fill: ${palette.theirs}; fill-opacity: 0.6 }`,
+  `.theirs { fill: ${palette.theirs} }`,
   `.ours { fill: ${palette.ours} }`,
 ].join(' ')
 
