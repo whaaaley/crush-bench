@@ -1,0 +1,11 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": { "configFile": "stryker.vitest.config.ts" },
+  "mutate": ["src/**/*.ts", "!src/**/*.test.ts", "!src/**/*.d.ts"],
+  "tsconfigFile": "stryker.no-tsconfig.json",
+  "concurrency": 4,
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text"],
+  "incremental": false
+}

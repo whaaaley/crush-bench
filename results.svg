@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 182" role="img" aria-label="crush compared with StrykerJS. Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz">
+<style>.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .note { font-size: 10px } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">crush compared with StrykerJS</text>
+<text x="720" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz</text>
+<rect x="0" y="29" width="12" height="12" rx="2" class="theirs"/>
+<text x="18" y="40" class="label">StrykerJS 10.1.1</text>
+<rect x="200" y="29" width="12" height="12" rx="2" class="ours"/>
+<text x="218" y="40" class="label">crush f3a5ace</text>
+<text x="0" y="74" class="heading">Whole run per project, in seconds (shorter is faster)</text>
+<text x="0" y="102" class="label">hono</text>
+<text x="0" y="116" class="note">node v26.13.0, Vite+ 1.0.0</text>
+<rect x="110" y="86" width="520.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="97" text-anchor="end" class="value">49.1 s</text>
+<rect x="110" y="104" width="103.0" height="14" rx="3" class="ours"/>
+<text x="720" y="115" text-anchor="end" class="value">9.7 s</text>
+<text x="0" y="150" class="label">crush</text>
+<text x="0" y="164" class="note">node v26.13.0, Vite+ 1.7.0</text>
+<rect x="110" y="134" width="520.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="145" text-anchor="end" class="value">25.8 s</text>
+<rect x="110" y="152" width="259.9" height="14" rx="3" class="ours"/>
+<text x="720" y="163" text-anchor="end" class="value">12.9 s</text>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "name": "crush-bench",
+  "version": "1.0.0",
+  "description": "Times crush against StrykerJS on real projects",
+  "scripts": {
+    "bench": "node src/bench.ts",
+    "check": "vp check",
+    "typecheck": "tsc",
+    "lint": "vp lint --deny-warnings --report-unused-disable-directives",
+    "chart": "node scripts/chart.ts"
+  },
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite-plus": "catalog:"
+  }
+}
