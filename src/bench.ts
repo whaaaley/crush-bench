@@ -1,9 +1,10 @@
-import { execFileSync } from 'node:child_process'
-import { closeSync, cpSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { closeSync, cpSync, mkdirSync, mkdtempSync, openSync, rmSync, writeFileSync, writeSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Results, Row, Tool } from './results.ts'
+import type { Results, Row, Step, Tool } from './results.ts'
 import { workloads } from './workloads.ts'
 
 const runsText = process.env['BENCH_RUNS'] ?? '3'
@@ -42,18 +43,56 @@ const secondsOf = (cwd: string, command: string, args: string[], log: string): n
   return (performance.now() - started) / 1000
 }
 
-// crush's whole run is a record then a judge, and StrykerJS's is one `stryker run`; each starts from no saved output.
-const timed: Record<Tool, (cwd: string, reporter: string, log: string) => number> = {
+// Matches the line StrykerJS prints once its initial test run passes, where its mutant runs begin.
+const initialRunDonePattern = /Initial test run succeeded/
+
+type SplitInput = { cwd: string; command: string; args: string[]; log: string; split: RegExp }
+
+// One process timed in two steps, split at the moment its output first matches the split pattern.
+const splitSecondsOf = async ({ cwd, command, args, log, split }: SplitInput): Promise<[number, number]> => {
+  const fd = openSync(`${workRoot}/logs/${log}.log`, 'wx')
+  using _file = { [Symbol.dispose]: (): void => closeSync(fd) }
+  const started = performance.now()
+  let splitAt: number | null = null
+  // A match can straddle two chunks, so the pattern is tested against the tail of everything read so far.
+  let tail = ''
+  const handleData = (chunk: Buffer): void => {
+    writeSync(fd, chunk)
+    if (splitAt !== null) return
+    tail = (tail + chunk.toString()).slice(-4096)
+    if (split.test(tail)) splitAt = performance.now()
+  }
+  const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] })
+  child.stdout.on('data', handleData)
+  child.stderr.on('data', handleData)
+  const [code] = await once(child, 'close')
+  const ended = performance.now()
+  if (code !== 0) throw new Error(`${command} ${args.join(' ')} exited ${String(code)}; see ${log}.log.`)
+  if (splitAt === null) throw new Error(`${command} ${args.join(' ')} never printed ${String(split)}; see ${log}.log.`)
+
+  return [(splitAt - started) / 1000, (ended - splitAt) / 1000]
+}
+
+// crush's whole run is a record then a judge, and StrykerJS's is one `stryker run`, split where its mutant runs begin; each starts from no saved output.
+const timed: Record<Tool, (cwd: string, reporter: string, log: string) => Step[] | Promise<Step[]>> = {
   crush: (cwd, reporter, log) => {
     rmSync(`${cwd}/.crush`, { recursive: true, force: true })
     const record = secondsOf(cwd, 'vp', ['test', '--config', 'crush.config.ts', '--run', '--mode', 'record', '--project', 'record', '--reporter', reporter], `${log}-record`)
+    const judge = secondsOf(cwd, 'vp', ['test', '--config', 'crush.config.ts', '--run', '--mode', 'judge', '--project', 'judge', '--reporter', reporter], `${log}-judge`)
 
-    return record + secondsOf(cwd, 'vp', ['test', '--config', 'crush.config.ts', '--run', '--mode', 'judge', '--project', 'judge', '--reporter', reporter], `${log}-judge`)
+    return [
+      { name: 'record', seconds: record },
+      { name: 'judge', seconds: judge },
+    ]
   },
-  stryker: (cwd, _reporter, log) => {
+  stryker: async (cwd, _reporter, log) => {
     rmSync(`${cwd}/reports`, { recursive: true, force: true })
+    const [initial, mutants] = await splitSecondsOf({ cwd, command: 'vp', args: ['exec', 'stryker', 'run'], log, split: initialRunDonePattern })
 
-    return secondsOf(cwd, 'vp', ['exec', 'stryker', 'run'], log)
+    return [
+      { name: 'initial test run', seconds: initial },
+      { name: 'mutant runs', seconds: mutants },
+    ]
   },
 }
 
@@ -67,10 +106,13 @@ for (const { name, repo, commit, reporter, add } of workloads) {
   const [, vitePlus] = vitePlusVersionPattern.exec(run(cwd, 'vp', ['--version'])) ?? []
   if (!vitePlus) throw new Error(`vp --version in ${name} names no local vite-plus.`)
   for (const tool of ['crush', 'stryker'] as const) {
-    const seconds: number[] = []
-    for (let index = 0; index < runs; index++) seconds.push(timed[tool](cwd, reporter, `${name}-${tool}-${index + 1}`))
+    const timings: Step[][] = []
+    // oxlint-disable-next-line no-await-in-loop -- runs share one machine, so each must finish before the next is timed
+    for (let index = 0; index < runs; index++) timings.push(await timed[tool](cwd, reporter, `${name}-${tool}-${index + 1}`))
+    const seconds = timings.map((steps) => steps.reduce((total, step) => total + step.seconds, 0))
     const fastest = Math.min(...seconds)
-    rows.push({ workload: name, node, vitePlus, tool, seconds, fastest })
+    const steps = timings[seconds.indexOf(fastest)] ?? []
+    rows.push({ workload: name, node, vitePlus, tool, seconds, fastest, steps })
     console.log(`${name} ${tool} on node ${node}, Vite+ ${vitePlus}: ${seconds.map((value) => value.toFixed(2)).join(', ')} s, fastest ${fastest.toFixed(2)} s`)
   }
 }

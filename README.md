@@ -27,18 +27,19 @@ From `src/workloads.ts`, each a fresh clone in a new private `crush-bench-` fold
 
 ## Results
 
-Intel Core i7-8700K on 4 cores, crush `f3a5ace` and StrykerJS 10.1.1, measured 2026-12-05, times in seconds:
+Intel Core i7-8700K on 4 cores, crush `62e22ac` and StrykerJS 10.1.1, measured 2026-12-05, times in seconds, each fastest run split into its two steps:
 
-| Project | Runtime                   | crush runs          | StrykerJS runs      | crush fastest | StrykerJS fastest |
-| ------- | ------------------------- | ------------------- | ------------------- | ------------: | ----------------: |
-| hono    | Node 26.13.0, Vite+ 1.0.0 | 10.97, 11.81, 13.03 | 52.66, 45.75, 49.42 |         10.97 |             45.75 |
-| crush   | Node 26.13.0, Vite+ 1.7.0 | 12.83, 13.13, 12.31 | 24.32, 28.52, 28.84 |         12.31 |             24.32 |
+| Project | Runtime                   | crush runs          | StrykerJS runs      | crush fastest, record + judge | StrykerJS fastest, initial test run + mutant runs |
+| ------- | ------------------------- | ------------------- | ------------------- | ----------------------------: | ------------------------------------------------: |
+| hono    | Node 26.13.0, Vite+ 1.0.0 | 11.19, 11.12, 11.36 | 50.58, 45.81, 46.33 |           5.18 + 5.95 = 11.12 |                              5.90 + 39.91 = 45.81 |
+| crush   | Node 26.13.0, Vite+ 1.7.0 | 11.69, 11.19, 10.51 | 19.42, 19.80, 19.61 |           5.28 + 5.23 = 10.51 |                              5.07 + 14.35 = 19.42 |
 
 ## Method
 
 - **Same sources.** crush plans every source and judges what the test file reaches, and StrykerJS mutates every non-test source and runs only the tests covering each mutant.
 - **Whole runs.** crush's run is a record then a judge; StrykerJS's is `stryker run` with its Vitest runner, per-test coverage, concurrency 4 and incremental runs off. Each starts with no saved output.
 - **Fresh processes.** Every run is its own process, and the fastest of the runs counts.
+- **Two steps per run.** crush's record and judge are two processes, each timed alone. StrykerJS's `stryker run` is one process, split at the moment it prints that its initial test run succeeded, since its own log gives whole seconds only.
 - **One Node.** A `vp` run nested in `vp run bench` keeps the bench's Node, so every project runs on that one, which the chart names.
 - **One test file.** A whole hono suite under StrykerJS takes hours per run, so each project takes one test file.
 - **Different changes.** crush removes branches as well as changing values, so the two tools judge different change sets, and the times compare whole runs, not the cost of each change.

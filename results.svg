@@ -1,22 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 182" role="img" aria-label="crush compared with StrykerJS. Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz">
-<style>.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .note { font-size: 10px } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 196" role="img" aria-label="crush compared with StrykerJS. Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz">
+<style>.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .note { font-size: 10px } .step, .step-later { font: 10px ui-sans-serif, system-ui, sans-serif; fill: #ffffff } .step-later { fill: #424a53 } .theirs.later { fill-opacity: 0.3 } .ours.later { fill-opacity: 0.5 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
 <text x="0" y="16" class="title">crush compared with StrykerJS</text>
-<text x="720" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz</text>
+<text x="840" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-05, Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz</text>
 <rect x="0" y="29" width="12" height="12" rx="2" class="theirs"/>
 <text x="18" y="40" class="label">StrykerJS 10.1.1</text>
 <rect x="200" y="29" width="12" height="12" rx="2" class="ours"/>
-<text x="218" y="40" class="label">crush f3a5ace</text>
-<text x="0" y="74" class="heading">Whole run per project, in seconds (shorter is faster)</text>
-<text x="0" y="102" class="label">hono</text>
-<text x="0" y="116" class="note">node v26.13.0, Vite+ 1.0.0</text>
-<rect x="110" y="86" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="97" text-anchor="end" class="value">45.8 s</text>
-<rect x="110" y="104" width="124.6" height="14" rx="3" class="ours"/>
-<text x="720" y="115" text-anchor="end" class="value">11.0 s</text>
-<text x="0" y="150" class="label">crush</text>
-<text x="0" y="164" class="note">node v26.13.0, Vite+ 1.7.0</text>
-<rect x="110" y="134" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="145" text-anchor="end" class="value">24.3 s</text>
-<rect x="110" y="152" width="263.3" height="14" rx="3" class="ours"/>
-<text x="720" y="163" text-anchor="end" class="value">12.3 s</text>
+<text x="218" y="40" class="label">crush 62e22ac</text>
+<text x="0" y="62" class="note">Each bar is the fastest run split into its two steps, the second lighter: crush's record then judge, StrykerJS's initial test run then its mutant runs.</text>
+<text x="0" y="88" class="heading">Whole run per project, in seconds (shorter is faster)</text>
+<text x="0" y="116" class="label">hono</text>
+<text x="0" y="130" class="note">node v26.13.0, Vite+ 1.0.0</text>
+<rect x="150.0" y="100" width="66.0" height="14" rx="3" class="theirs"/>
+<rect x="217.0" y="100" width="452.0" height="14" rx="3" class="theirs later"/>
+<text x="223.0" y="110.5" class="step-later">mutant runs</text>
+<text x="840" y="111" text-anchor="end" class="value">5.9 + 39.9 = 45.8 s</text>
+<rect x="150.0" y="118" width="57.7" height="14" rx="3" class="ours"/>
+<text x="156.0" y="128.5" class="step">record</text>
+<rect x="208.7" y="118" width="66.5" height="14" rx="3" class="ours later"/>
+<text x="214.7" y="128.5" class="step-later">judge</text>
+<text x="840" y="129" text-anchor="end" class="value">5.2 + 5.9 = 11.1 s</text>
+<text x="0" y="164" class="label">crush</text>
+<text x="0" y="178" class="note">node v26.13.0, Vite+ 1.7.0</text>
+<rect x="150.0" y="148" width="134.8" height="14" rx="3" class="theirs"/>
+<text x="156.0" y="158.5" class="step">initial test run</text>
+<rect x="285.8" y="148" width="383.2" height="14" rx="3" class="theirs later"/>
+<text x="291.8" y="158.5" class="step-later">mutant runs</text>
+<text x="840" y="159" text-anchor="end" class="value">5.1 + 14.3 = 19.4 s</text>
+<rect x="150.0" y="166" width="140.5" height="14" rx="3" class="ours"/>
+<text x="156.0" y="176.5" class="step">record</text>
+<rect x="291.5" y="166" width="139.1" height="14" rx="3" class="ours later"/>
+<text x="297.5" y="176.5" class="step-later">judge</text>
+<text x="840" y="177" text-anchor="end" class="value">5.3 + 5.2 = 10.5 s</text>
 </svg>
