@@ -2,17 +2,6 @@
 
 Original code Copyright (c) 2026 Dustin Dowell
 
-ESLint code-path analysis, ported in src/graph/cfg/code-paths/, Copyright OpenJS
-Foundation and other contributors, <www.openjsf.org>
-
-eslint-scope referencer, ported in src/graph/cfg/scopes/ under the BSD 2-Clause
-License, Copyright JS Foundation and other contributors, https://js.foundation,
-and Copyright (C) 2012-2013 Yusuke Suzuki and other contributors
-
-Portions translated from StrykerJS's mutators, in src/mutators/, are licensed
-under the Apache License, Version 2.0. Their notices and the full license texts
-are in THIRD_PARTY_NOTICES.md.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in
 the Software without restriction, including without limitation the rights to

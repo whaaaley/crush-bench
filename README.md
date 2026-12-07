@@ -1,65 +1,94 @@
 # crush-bench
 
-Times [crush](https://github.com/whaaaley/crush) against [StrykerJS](https://github.com/stryker-mutator/stryker-js) on real projects, each tool's whole mutation run over the same sources and the same test file.
+crush-bench measures how long [crush](https://github.com/whaaaley/crush) takes to mutation-test a project, beside [StrykerJS](https://github.com/stryker-mutator/stryker-js) on the same project.
+Both tools run on the same projects with the same test file, and the chart shows each tool's fastest whole run per project.
+The benchmark is `src/bench.ts`, the projects it runs on are in `src/workloads.ts`, and [Run it](#run-it) shows how to run it.
 
 <img src="results.svg" width="100%" alt="Whole run per project, crush compared with StrykerJS">
 
 ## Run it
 
-Clone this repository beside `crush`, then from this one:
+You need Node, Vite+ (`vp`), git, and network access, since the benchmark clones hono from GitHub.
+It runs every timed command on the same machine, one after another, so leave the machine otherwise idle while it runs.
 
-```sh
-(cd ../crush && vp install)
-vp install
-vp run bench
-vp run chart
-```
+1. Clone this repository into the same folder as a crush checkout, since the benchmark reads crush from `../crush`.
+2. Install crush's dependencies with `vp install` in `../crush`.
+3. Install this repository's dependencies with `vp install` here.
+4. Run `vp run bench` here, which times both tools on each project and writes `results.json`.
+5. Run `vp run chart` here, which draws `results.svg` from `results.json`.
 
-`vp run bench` writes `results.json`, and `vp run chart` draws `results.svg` from it.
-`BENCH_RUNS` sets the number of runs, 3 by default.
+`BENCH_RUNS` sets how many times each tool runs on each project, 3 by default, as `BENCH_RUNS=5 vp run bench`.
+Each run's output goes to a log in the `crush-bench-` work folder the benchmark prints at its start.
 
 ## Workloads
 
-From `src/workloads.ts`, each a fresh clone in a new private `crush-bench-` folder under the system temp folder, outside this repository so each project installs with its own pnpm, with crush linked, StrykerJS added and the configs from its `workloads/` folder copied in:
+A workload is one project both tools run on, and `src/workloads.ts` lists them:
 
-- **hono:** hono at `676c8f8`, with the one test file `src/utils/url.test.ts`.
-- **crush:** the crush checkout beside this one at its current commit, with the one test file `src/utils/ast.test.ts`.
+- **hono:** hono at commit `676c8f8`, run with its one test file `src/utils/url.test.ts`.
+- **crush:** the crush checkout in `../crush` at its current commit, run with its one test file `src/utils/ast.test.ts`.
+
+For each workload the benchmark clones the project into a new private `crush-bench-` folder under the system temp folder, checks out the commit, installs it and adds StrykerJS.
+hono also gets the crush checkout linked as a dependency, while the crush workload runs crush from its own cloned source.
+It then copies in that workload's crush and StrykerJS configs from `workloads/<name>/`.
+The clones sit outside this repository because each project installs with its own pnpm, which this repository's install would otherwise override.
 
 ## Results
 
-Intel Core i7-8700K on 4 cores, crush `62e22ac` and StrykerJS 10.1.1, measured 2026-12-05, times in seconds, each fastest run split into its two steps:
+These are the times in `results.json`, measured on 2026-12-05 on an Intel Core i7-8700K with crush at commit `62e22ac` and StrykerJS 10.1.1.
+Each tool ran three times per project, and all times are in seconds.
+The last two columns split each tool's fastest run into its two steps, which [Method](#method) describes.
 
 | Project | Runtime                   | crush runs          | StrykerJS runs      | crush fastest, record + judge | StrykerJS fastest, initial test run + mutant runs |
 | ------- | ------------------------- | ------------------- | ------------------- | ----------------------------: | ------------------------------------------------: |
 | hono    | Node 26.13.0, Vite+ 1.0.0 | 11.19, 11.12, 11.36 | 50.58, 45.81, 46.33 |           5.18 + 5.95 = 11.12 |                              5.90 + 39.91 = 45.81 |
 | crush   | Node 26.13.0, Vite+ 1.7.0 | 11.69, 11.19, 10.51 | 19.42, 19.80, 19.61 |           5.28 + 5.23 = 10.51 |                              5.07 + 14.35 = 19.42 |
 
+## Takeaways
+
+These follow from the [Results](#results) table:
+
+- crush's whole run is shorter than StrykerJS's on both projects, and the gap is widest on hono.
+- crush's record and StrykerJS's initial test run take about as long on each project, so the gap between the tools comes from judging the changes, not from running the tests once.
+- crush's run splits about evenly between record and judge, where StrykerJS spends most of its run on its mutant runs.
+- Each tool's three runs on one project are close to one another, so its fastest run is a fair figure for it.
+
 ## Method
 
-- **Same sources.** crush plans every source and judges what the test file reaches, and StrykerJS mutates every non-test source and runs only the tests covering each mutant.
-- **Whole runs.** crush's run is a record then a judge; StrykerJS's is `stryker run` with its Vitest runner, per-test coverage, concurrency 4 and incremental runs off. Each starts with no saved output.
-- **Fresh processes.** Every run is its own process, and the fastest of the runs counts.
-- **Two steps per run.** crush's record and judge are two processes, each timed alone. StrykerJS's `stryker run` is one process, split at the moment it prints that its initial test run succeeded, since its own log gives whole seconds only.
-- **One Node.** A `vp` run nested in `vp run bench` keeps the bench's Node, so every project runs on that one, which the chart names.
-- **One test file.** A whole hono suite under StrykerJS takes hours per run, so each project takes one test file.
-- **Different changes.** crush removes branches as well as changing values, so the two tools judge different change sets, and the times compare whole runs, not the cost of each change.
+Each tool gets one whole run per timing, from no saved output to a finished report, and the fastest of its runs counts.
+
+- **Sources:** both tools change TypeScript sources that are not tests, and judge them with the same test file. crush leaves out declaration files, `*.config.ts` files, and anything in an `edges/` or `fixtures/` folder, along with `.tsx` files unless the project turns JSX on. StrykerJS mutates what each workload's `stryker.config.json` lists under `mutate`, which on crush includes those `edges/` and `fixtures/` files.
+- **Tests per change:** crush stops at the first test that catches a change, and StrykerJS runs only the tests that cover each mutant.
+- **crush's run:** a record, then a judge, each its own process and each timed on its own.
+- **StrykerJS's run:** one `stryker run` with its Vitest runner, per-test coverage, 4 workers and incremental runs off. The benchmark splits its time where StrykerJS prints that its initial test run passed, since StrykerJS's own log gives only whole seconds.
+- **Fresh processes:** every timed run is a new process, and the benchmark deletes the previous run's output first, `.crush/` for crush and `reports/` for StrykerJS.
+- **One Node:** `vp` started inside `vp run bench` keeps the benchmark's Node, so every project runs on that one, and the chart names it.
+- **One test file:** each project runs one test file, since StrykerJS takes hours on a whole hono suite.
+- **Different changes:** crush removes branches as well as changing values, so the two tools judge different sets of changes, and the times compare whole runs rather than the cost of each change.
 
 ## Setup notes
 
-- StrykerJS finds its Vitest runner under pnpm only through `plugins` in `stryker.config.json`.
-- On crush, `tsconfigFile` names a file that does not exist, since crush's TypeScript 7 has no `parseConfigFileTextToJson` for StrykerJS to read its `tsconfig.json` with, and its StrykerJS Vitest config is written through `vite-plus`.
+Two settings in the workload configs look odd but are needed:
+
+- **`plugins` in `stryker.config.json`:** under pnpm, StrykerJS finds its Vitest runner only when the config names it there.
+- **`tsconfigFile` on the crush workload:** it names a file that does not exist, because crush's TypeScript 7 lacks the `parseConfigFileTextToJson` function StrykerJS uses to read a `tsconfig.json`. That workload's StrykerJS Vitest config, `workloads/crush/stryker.vitest.config.ts`, imports from `vite-plus` for the same reason.
 
 ## Project structure
 
-- `src/`: `bench.ts`, which prepares each workload, times both tools and writes `results.json`; `workloads.ts`, the projects and their commits; and `results.ts`, the results' shape.
-- `scripts/`: `chart.ts`, which draws `results.svg` from `results.json`.
-- `workloads/`: each project's crush and StrykerJS configs.
+- `src/bench.ts`: prepares each workload, times both tools on it and writes `results.json`.
+- `src/workloads.ts`: the projects the benchmark runs on, each with its repository, commit and crush reporter.
+- `src/results.ts`: the shape of `results.json`.
+- `scripts/chart.ts`: draws `results.svg` from `results.json`.
+- `workloads/<name>/`: one folder per workload, holding the crush and StrykerJS configs copied into its clone.
 
 ## Testing instructions
 
-- `vp run typecheck` checks types.
-- `vp run lint` and `vp run check` check lint and formatting.
+crush-bench has no test suite of its own; these commands check its code, each run from the repository root:
+
+- `vp run typecheck`: types, with `tsc`.
+- `vp run lint`: lint, failing on any warning or unused disable comment.
+- `vp run check`: formatting and lint together, through `vp check`.
 
 ## License
 
-[MIT](LICENSE).
+crush-bench is released under the [MIT license](LICENSE), copyright 2026 Dustin Dowell.
+The projects it benchmarks are cloned at run time under their own licenses, and none of their code is kept in this repository.
