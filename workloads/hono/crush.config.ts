@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite-plus'
-import { judgeProject, recordProject } from 'crush'
+import { judgeProject, recordProject } from '@whaaaley/crush'
 
 const include = ['src/utils/url.test.ts']
 const entries = ['src/utils/url.ts']

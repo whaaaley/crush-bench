@@ -8,7 +8,7 @@ export const workloads: Workload[] = [
     name: 'hono',
     repo: 'https://github.com/honojs/hono',
     commit: '676c8f80fcafc49e6e74c847a8f0d9c44cc7faee',
-    reporter: 'crush/reporter',
+    reporter: '@whaaaley/crush/reporter',
     add: ['-w', 'link:CRUSH', ...stryker],
   },
   {
