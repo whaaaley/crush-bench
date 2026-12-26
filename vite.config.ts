@@ -1,21 +1,23 @@
 import { defineConfig } from 'vite-plus'
+import { codeRules } from './lint.shared.ts'
 
 export default defineConfig({
   fmt: {
     printWidth: 240,
     semi: false,
     singleQuote: true,
-    ignorePatterns: ['package.json', 'pnpm-lock.yaml', 'results.json'],
+    ignorePatterns: ['package.json', '.canon-shared/**', 'pnpm-lock.yaml', 'results.json'],
   },
   lint: {
-    plugins: ['typescript', 'unicorn', 'oxc'],
+    plugins: ['typescript', 'unicorn', 'oxc', 'import', 'promise'],
+    options: { typeAware: true },
     categories: { perf: 'error' },
     rules: {
-      curly: ['error', 'multi-line'],
-      'typescript/explicit-function-return-type': 'error',
-      'typescript/explicit-module-boundary-types': 'error',
-      'typescript/no-explicit-any': 'error',
-      'typescript/no-non-null-assertion': 'error',
+      ...codeRules,
     },
+    overrides: [
+      // These are copied into another project and import from there, so their types are unknown here.
+      { files: ['workloads/**'], rules: { 'typescript/no-unsafe-call': 'off' } },
+    ],
   },
 })

@@ -65,7 +65,8 @@ const splitSecondsOf = async ({ cwd, command, args, log, split }: SplitInput): P
   const child = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] })
   child.stdout.on('data', handleData)
   child.stderr.on('data', handleData)
-  const [code] = await once(child, 'close')
+  const closed: unknown[] = await once(child, 'close')
+  const code = closed[0]
   const ended = performance.now()
   if (code !== 0) throw new Error(`${command} ${args.join(' ')} exited ${String(code)}; see ${log}.log.`)
   if (splitAt === null) throw new Error(`${command} ${args.join(' ')} never printed ${String(split)}; see ${log}.log.`)
