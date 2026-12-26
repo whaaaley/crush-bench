@@ -108,7 +108,7 @@ for (const { name, repo, commit, reporter, add } of workloads) {
   if (!vitePlus) throw new Error(`vp --version in ${name} names no local vite-plus.`)
   for (const tool of ['crush', 'stryker'] as const) {
     const timings: Step[][] = []
-    // oxlint-disable-next-line no-await-in-loop -- runs share one machine, so each must finish before the next is timed
+    // Runs share one machine, so each must finish before the next is timed
     for (let index = 0; index < runs; index++) timings.push(await timed[tool](cwd, reporter, `${name}-${tool}-${index + 1}`))
     const seconds = timings.map((steps) => steps.reduce((total, step) => total + step.seconds, 0))
     const fastest = Math.min(...seconds)
