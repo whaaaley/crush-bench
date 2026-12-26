@@ -1,8 +1,12 @@
 export type Workload = { name: string; repo: string; commit: string; reporter: string; add: string[] }
 
-const stryker = ['@stryker-mutator/core@10.1.1', '@stryker-mutator/vitest-runner@10.1.1']
+// Both tools are pinned, so the chart names versions anyone can check out.
+export const crushCommit = '621220b'
+export const strykerVersion = '10.1.1'
 
-// The crush workload is the checkout beside this one at its current commit, so it times the crush under test on its own code.
+const stryker = [`@stryker-mutator/core@${strykerVersion}`, `@stryker-mutator/vitest-runner@${strykerVersion}`]
+
+// The crush workload times crush on its own code, at the commit every workload runs.
 export const workloads: Workload[] = [
   {
     name: 'hono',
@@ -13,8 +17,8 @@ export const workloads: Workload[] = [
   },
   {
     name: 'crush',
-    repo: 'CRUSH',
-    commit: 'HEAD',
+    repo: 'https://github.com/whaaaley/crush',
+    commit: crushCommit,
     reporter: './src/judge/edges/completion.reporter.ts',
     add: stryker,
   },

@@ -24,9 +24,6 @@ const rowOf = (workload: string, tool: Tool): Row => {
   return row
 }
 
-// A step's name shows inside its segment only where it fits, at about 6.5 pixels a character plus padding.
-const fitsLabel = (name: string, length: number): boolean => name.length * 6.5 + 12 <= length
-
 const workloadNames = [...new Set(results.rows.map(({ workload }) => workload))]
 const parts: string[] = []
 let y = 40
@@ -39,7 +36,7 @@ for (const [index, { name, className }] of tools.entries()) {
 }
 
 y += 22
-parts.push(`<text x="0" y="${y}" class="note">Each bar is the fastest run split into its two steps, the second lighter: crush's record then judge, StrykerJS's initial test run then its mutant runs.</text>`)
+parts.push(`<text x="0" y="${y}" class="note">Each bar is the tool's fastest whole run: crush's record and judge, StrykerJS's one run.</text>`)
 y += 26
 parts.push(`<text x="0" y="${y}" class="heading">Whole run per project, in seconds (shorter is faster)</text>`)
 y += 12
@@ -57,17 +54,9 @@ for (const workload of workloadNames) {
     const row = rows[index]
     if (!row) throw new Error(`results.json has no row for ${workload}.`)
     const top = y + index * (barHeight + barGap)
-    let x = labelWidth
-    for (const [stepIndex, { name, seconds }] of row.steps.entries()) {
-      const length = Math.max(2, (seconds / largest) * barWidth)
-      const segmentClass = stepIndex ? `${className} later` : className
-      parts.push(`<rect x="${x.toFixed(1)}" y="${top}" width="${(length - 1).toFixed(1)}" height="${barHeight}" rx="3" class="${segmentClass}"/>`)
-      if (fitsLabel(name, length)) parts.push(`<text x="${(x + 6).toFixed(1)}" y="${top + barHeight - 3.5}" class="${stepIndex ? 'step-later' : 'step'}">${name}</text>`)
-      x += length
-    }
-
-    const split = row.steps.map(({ seconds }) => seconds.toFixed(1)).join(' + ')
-    parts.push(`<text x="${width}" y="${top + barHeight - 3}" text-anchor="end" class="value">${split} = ${row.fastest.toFixed(1)} s</text>`)
+    const length = Math.max(2, (row.fastest / largest) * barWidth)
+    parts.push(`<rect x="${labelWidth}" y="${top}" width="${length.toFixed(1)}" height="${barHeight}" rx="3" class="${className}"/>`)
+    parts.push(`<text x="${width}" y="${top + barHeight - 3}" text-anchor="end" class="value">${row.fastest.toFixed(1)} s</text>`)
   }
 
   y += groupHeight + groupGap
@@ -75,16 +64,12 @@ for (const workload of workloadNames) {
 
 const title = 'crush compared with StrykerJS'
 const subtitle = `Fastest of ${results.runs} runs, ${results.date}, ${results.cpu}`
-// Mid-tone colors that read on both GitHub's light and dark backgrounds, each later step a solid light shade so its dark name reads on either.
-const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', theirs: '#6e7781', ours: '#2f81f7', step: '#ffffff', stepLater: '#24292f', theirsLater: '#d0d7de', oursLater: '#a8cbfb' })
+// Mid-tone colors that read on both GitHub's light and dark backgrounds.
+const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', theirs: '#6e7781', ours: '#2f81f7' })
 const style = [
   `.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: ${palette.text} }`,
   '.title { font-size: 14px; font-weight: 600 }',
   '.note { font-size: 10px }',
-  `.step, .step-later { font: 10px ui-sans-serif, system-ui, sans-serif; fill: ${palette.step} }`,
-  `.step-later { fill: ${palette.stepLater} }`,
-  `.theirs.later { fill: ${palette.theirsLater} }`,
-  `.ours.later { fill: ${palette.oursLater} }`,
   '.value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px }',
   `.heading { font-weight: 600; fill: ${palette.heading} }`,
   `.theirs { fill: ${palette.theirs} }`,
