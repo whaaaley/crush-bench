@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "crush": "621220b",
+  "crush": "0.3.13",
   "stryker": "10.1.1",
   "cpu": "Apple M2",
   "runs": 3,

@@ -30,7 +30,7 @@ Each tool's output goes to a log in the `crush-bench-` work folder the benchmark
 A workload is one project both tools run on, and `src/workloads.ts` lists them:
 
 - **hono:** Hono at commit `676c8f8`, run with its one test file `src/utils/url.test.ts`.
-- **crush:** crush at commit `621220b`, the same commit both workloads are run with, run with its one test file `src/utils/ast.test.ts`.
+- **crush:** crush 0.3.13, the same version both workloads are run with, run with its one test file `src/utils/ast.test.ts`.
 
 For each workload the benchmark clones the project into a new private `crush-bench-` folder under the system temp folder, checks out the commit, installs it and adds StrykerJS.
 Hono also gets a second clone of crush at that commit linked as a dependency, while the crush workload runs crush from its own cloned source.
@@ -39,7 +39,7 @@ The clones sit outside this repository because each project installs with its ow
 
 ## Results
 
-These are the times in `results.json`, measured on 2026-12-26 on a MacBook with an Apple M2, with crush at commit `621220b` and StrykerJS 10.1.1.
+These are the times in `results.json`, measured on 2026-12-26 on a MacBook with an Apple M2, with crush 0.3.13 and StrykerJS 10.1.1.
 Each tool ran three times per project, and all times are in seconds.
 
 | Project | Runtime                   | Crush runs       | Crush fastest | StrykerJS runs      | StrykerJS fastest |
@@ -66,7 +66,7 @@ It runs the command through a shell, and leaves the shell's own start out of the
 - **StrykerJS's run:** one `stryker run` with its Vitest runner, per-test coverage, 4 workers and incremental runs off.
 - **Workers:** the runs in [Results](#results) had `VITEST_MAX_WORKERS=4` set, which caps the workers of every Vitest process at four.
 - **Fresh processes:** every timed run is a new process, and hyperfine deletes the previous run's output before it starts timing, `.crush/` for crush and `reports/` for StrykerJS.
-- **One Node:** `vp` started inside `vp run bench` keeps the benchmark's Node, so every project runs on that one, and the chart names it.
+- **One Node:** `vp` started inside `vp run bench` keeps the benchmark's Node, so every project runs on that one, and the table in [Results](#results) names it.
 - **One test file:** each project runs one test file, since StrykerJS takes hours on a whole hono suite.
 - **Different changes:** Crush removes branches as well as changing values, so the two tools judge different sets of changes, and the times compare whole runs rather than the cost of each change.
 

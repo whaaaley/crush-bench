@@ -4,17 +4,18 @@ import { isResults, type Row, type Tool } from '../src/results.ts'
 const results: unknown = JSON.parse(readFileSync(new URL('../results.json', import.meta.url), 'utf8'))
 if (!isResults(results)) throw new Error('results.json lacks something the chart shows, so run the benchmark first.')
 
-const labelWidth = 150
-const barWidth = 520
-const valueWidth = 170
+// The sizes, spacing and colors of the charts in our Go tools, such as canon's.
+const width = 720
+const barX = 110
+const barMax = 520
 const barHeight = 14
-const barGap = 4
-const groupGap = 16
-const width = labelWidth + barWidth + valueWidth
+const rowStep = 22
+// Mid-tone colors that read on both GitHub's light and dark backgrounds.
+const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', ours: '#2f81f7' })
 
 const tools: { key: Tool; name: string; className: string }[] = [
-  { key: 'stryker', name: `StrykerJS ${results.stryker}`, className: 'theirs' },
-  { key: 'crush', name: `crush ${results.crush}`, className: 'ours' },
+  { key: 'crush', name: 'crush', className: 'ours' },
+  { key: 'stryker', name: 'StrykerJS', className: 'theirs' },
 ]
 
 const rowOf = (workload: string, tool: Tool): Row => {
@@ -26,62 +27,51 @@ const rowOf = (workload: string, tool: Tool): Row => {
 
 const workloadNames = [...new Set(results.rows.map(({ workload }) => workload))]
 const parts: string[] = []
-let y = 40
-
-// The legend names each tool's color once, above the bars.
-for (const [index, { name, className }] of tools.entries()) {
-  const x = index * 200
-  parts.push(`<rect x="${x}" y="${y - 11}" width="12" height="12" rx="2" class="${className}"/>`)
-  parts.push(`<text x="${x + 18}" y="${y}" class="label">${name}</text>`)
-}
-
-y += 22
-parts.push(`<text x="0" y="${y}" class="note">Each bar is the tool's fastest whole run: crush's record and judge, StrykerJS's one run.</text>`)
-y += 26
-parts.push(`<text x="0" y="${y}" class="heading">Whole run per project, in seconds (shorter is faster)</text>`)
-y += 12
+let y = 52
 
 // Each project's two bars share one scale, set by the longer run, so their lengths compare directly.
 for (const workload of workloadNames) {
-  const rows = tools.map(({ key }) => rowOf(workload, key))
+  const rows = tools.map(({ key, name, className }) => ({ name, className, fastest: rowOf(workload, key).fastest }))
   const largest = Math.max(...rows.map(({ fastest }) => fastest))
-  const groupHeight = tools.length * barHeight + barGap
-  const runtime = results.rows.find((row) => row.workload === workload)
-  if (!runtime) throw new Error(`results.json has no row for ${workload}.`)
-  parts.push(`<text x="0" y="${y + groupHeight / 2}" class="label">${workload}</text>`)
-  parts.push(`<text x="0" y="${y + groupHeight / 2 + 14}" class="note">node ${runtime.node}, Vite+ ${runtime.vitePlus}</text>`)
-  for (const [index, { className }] of tools.entries()) {
-    const row = rows[index]
-    if (!row) throw new Error(`results.json has no row for ${workload}.`)
-    const top = y + index * (barHeight + barGap)
-    const length = Math.max(2, (row.fastest / largest) * barWidth)
-    parts.push(`<rect x="${labelWidth}" y="${top}" width="${length.toFixed(1)}" height="${barHeight}" rx="3" class="${className}"/>`)
-    parts.push(`<text x="${width}" y="${top + barHeight - 3}" text-anchor="end" class="value">${row.fastest.toFixed(1)} s</text>`)
+  y += 26
+  parts.push(`<text x="0" y="${y}" class="section">${workload}, one test file</text>`)
+  y += 24
+  parts.push(`<text x="0" y="${y}" class="heading">Time per whole run, in seconds (shorter is faster)</text>`)
+  y += 8
+  for (const { name, className, fastest } of rows) {
+    const length = (fastest / largest) * barMax
+    parts.push(`<text x="0" y="${y + 11}" class="label">${name}</text>`)
+    parts.push(`<rect x="${barX}" y="${y}" width="${length.toFixed(1)}" height="${barHeight}" rx="3" class="${className}"/>`)
+    parts.push(`<text x="${width}" y="${y + 11}" text-anchor="end" class="value">${fastest.toFixed(1)} s</text>`)
+    y += rowStep
   }
-
-  y += groupHeight + groupGap
 }
 
-const title = 'crush compared with StrykerJS'
+const title = 'Crush compared with StrykerJS'
 const subtitle = `Fastest of ${results.runs} runs, ${results.date}, ${results.cpu}`
-// Mid-tone colors that read on both GitHub's light and dark backgrounds.
-const palette = Object.freeze({ text: '#6e7781', heading: '#8c959f', theirs: '#6e7781', ours: '#2f81f7' })
+const ours = `crush v${results.crush}`
+const theirs = `StrykerJS ${results.stryker}`
+const theirsX = 18 + 7 * ours.length + 24
 const style = [
-  `.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: ${palette.text} }`,
+  `.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: ${palette.text} }`,
   '.title { font-size: 14px; font-weight: 600 }',
-  '.note { font-size: 10px }',
   '.value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px }',
   `.heading { font-weight: 600; fill: ${palette.heading} }`,
-  `.theirs { fill: ${palette.theirs} }`,
+  `.section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: ${palette.text} }`,
+  `.theirs { fill: ${palette.heading}; fill-opacity: 0.6 }`,
   `.ours { fill: ${palette.ours} }`,
 ].join(' ')
 
 const svg = [
   // Only a viewBox, with no fixed width or height, so the chart scales to fill the page it sits on.
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${y}" role="img" aria-label="${title}. ${subtitle}">`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${y + 10}" role="img" aria-label="${title}. ${subtitle}">`,
   `<style>${style}</style>`,
   `<text x="0" y="16" class="title">${title}</text>`,
   `<text x="${width}" y="16" text-anchor="end" class="label">${subtitle}</text>`,
+  '<rect x="0" y="29" width="12" height="12" rx="2" class="ours"/>',
+  `<text x="18" y="40" class="label">${ours}</text>`,
+  `<rect x="${theirsX}" y="29" width="12" height="12" rx="2" class="theirs"/>`,
+  `<text x="${theirsX + 18}" y="40" class="label">${theirs}</text>`,
   ...parts,
   '</svg>',
   '',

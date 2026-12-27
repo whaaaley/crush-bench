@@ -1,23 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 196" role="img" aria-label="crush compared with StrykerJS. Fastest of 3 runs, 2026-12-26, Apple M2">
-<style>.label, .value, .title, .heading, .note { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .note { font-size: 10px } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .theirs { fill: #6e7781 } .ours { fill: #2f81f7 }</style>
-<text x="0" y="16" class="title">crush compared with StrykerJS</text>
-<text x="840" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-26, Apple M2</text>
-<rect x="0" y="29" width="12" height="12" rx="2" class="theirs"/>
-<text x="18" y="40" class="label">StrykerJS 10.1.1</text>
-<rect x="200" y="29" width="12" height="12" rx="2" class="ours"/>
-<text x="218" y="40" class="label">crush 621220b</text>
-<text x="0" y="62" class="note">Each bar is the tool's fastest whole run: crush's record and judge, StrykerJS's one run.</text>
-<text x="0" y="88" class="heading">Whole run per project, in seconds (shorter is faster)</text>
-<text x="0" y="116" class="label">hono</text>
-<text x="0" y="130" class="note">node v26.13.0, Vite+ 1.0.0</text>
-<rect x="150" y="100" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="840" y="111" text-anchor="end" class="value">21.3 s</text>
-<rect x="150" y="118" width="120.4" height="14" rx="3" class="ours"/>
-<text x="840" y="129" text-anchor="end" class="value">4.9 s</text>
-<text x="0" y="164" class="label">crush</text>
-<text x="0" y="178" class="note">node v26.13.0, Vite+ 1.9.0</text>
-<rect x="150" y="148" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="840" y="159" text-anchor="end" class="value">9.7 s</text>
-<rect x="150" y="166" width="277.8" height="14" rx="3" class="ours"/>
-<text x="840" y="177" text-anchor="end" class="value">5.2 s</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 266" role="img" aria-label="Crush compared with StrykerJS. Fastest of 3 runs, 2026-12-26, Apple M2">
+<style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
+<text x="0" y="16" class="title">Crush compared with StrykerJS</text>
+<text x="720" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-26, Apple M2</text>
+<rect x="0" y="29" width="12" height="12" rx="2" class="ours"/>
+<text x="18" y="40" class="label">crush v0.3.13</text>
+<rect x="133" y="29" width="12" height="12" rx="2" class="theirs"/>
+<text x="151" y="40" class="label">StrykerJS 10.1.1</text>
+<text x="0" y="78" class="section">hono, one test file</text>
+<text x="0" y="102" class="heading">Time per whole run, in seconds (shorter is faster)</text>
+<text x="0" y="121" class="label">crush</text>
+<rect x="110" y="110" width="120.4" height="14" rx="3" class="ours"/>
+<text x="720" y="121" text-anchor="end" class="value">4.9 s</text>
+<text x="0" y="143" class="label">StrykerJS</text>
+<rect x="110" y="132" width="520.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="143" text-anchor="end" class="value">21.3 s</text>
+<text x="0" y="180" class="section">crush, one test file</text>
+<text x="0" y="204" class="heading">Time per whole run, in seconds (shorter is faster)</text>
+<text x="0" y="223" class="label">crush</text>
+<rect x="110" y="212" width="277.8" height="14" rx="3" class="ours"/>
+<text x="720" y="223" text-anchor="end" class="value">5.2 s</text>
+<text x="0" y="245" class="label">StrykerJS</text>
+<rect x="110" y="234" width="520.0" height="14" rx="3" class="theirs"/>
+<text x="720" y="245" text-anchor="end" class="value">9.7 s</text>
 </svg>

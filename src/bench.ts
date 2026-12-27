@@ -4,7 +4,7 @@ import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isTimed, type Results, type Row, type Tool } from './results.ts'
-import { crushCommit, strykerVersion, workloads } from './workloads.ts'
+import { crushVersion, strykerVersion, workloads } from './workloads.ts'
 
 const runsText = process.env['BENCH_RUNS'] ?? '3'
 const runs = Number(runsText)
@@ -52,7 +52,7 @@ const secondsOf = (cwd: string, tool: Tool, reporter: string, name: string): num
 
 for (const folder of ['logs', 'times']) mkdirSync(join(workRoot, folder))
 console.log(`working in ${workRoot}`)
-const crush = clone('https://github.com/whaaaley/crush', crushCommit, 'linked-crush')
+const crush = clone('https://github.com/whaaaley/crush', `v${crushVersion}`, 'linked-crush')
 const rows: Row[] = []
 for (const { name, repo, commit, reporter, add } of workloads) {
   const cwd = clone(repo, commit, name)
@@ -69,5 +69,5 @@ for (const { name, repo, commit, reporter, add } of workloads) {
 }
 
 const [cpu] = cpus()
-const results: Results = { date: Temporal.Now.plainDateISO().toString(), crush: crushCommit, stryker: strykerVersion, cpu: cpu ? cpu.model : 'unknown', runs, rows }
+const results: Results = { date: Temporal.Now.plainDateISO().toString(), crush: crushVersion, stryker: strykerVersion, cpu: cpu ? cpu.model : 'unknown', runs, rows }
 writeFileSync(new URL('../results.json', import.meta.url), `${JSON.stringify(results, null, 2)}\n`)
