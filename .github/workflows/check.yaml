@@ -48,7 +48,7 @@ jobs:
           done
 
   check:
-    name: Lint
+    name: Lint and tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -77,3 +77,6 @@ jobs:
         run: |
           GOBIN="$RUNNER_TEMP" go install github.com/whaaaley/canon@v0.10.36
           PATH="$RUNNER_TEMP:$PATH" scripts/check lint
+
+      - name: Tests
+        run: scripts/check test

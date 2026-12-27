@@ -20,4 +20,5 @@ export default defineConfig({
       { files: ['workloads/**'], rules: { 'typescript/no-unsafe-call': 'off' } },
     ],
   },
+  test: { include: ['src/**/*.test.ts'] },
 })

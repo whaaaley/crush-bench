@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vite-plus/test'
+import { isResults, isTimed } from './results.ts'
+
+const row = { workload: 'hono', node: '26.13.0', vitePlus: '1.9.0', tool: 'crush', seconds: [5.1, 5.3], fastest: 5.1 }
+const results = { date: '2026-12-26', crush: '0.3.15', stryker: '10.1.1', cpu: 'Apple M4', runs: 2, rows: [row] }
+
+const without = (fields: object, name: string): object => Object.fromEntries(Object.entries(fields).filter(([field]) => field !== name))
+
+describe('isResults', () => {
+  it('takes whole results, and rows of either tool', () => {
+    expect(isResults(results)).toBe(true)
+    expect(isResults({ ...results, rows: [row, { ...row, tool: 'stryker' }] })).toBe(true)
+  })
+
+  it.each(Object.keys(results))('refuses results whose %s is missing or no such value', (name) => {
+    expect(isResults(without(results, name))).toBe(false)
+    expect(isResults({ ...results, [name]: null })).toBe(false)
+  })
+
+  it.each(Object.keys(row))('refuses a row whose %s is missing or no such value', (name) => {
+    expect(isResults({ ...results, rows: [row, without(row, name)] })).toBe(false)
+    expect(isResults({ ...results, rows: [row, { ...row, [name]: null }] })).toBe(false)
+  })
+
+  it('refuses a tool it does not know, a time that is no number and what is no object', () => {
+    expect(isResults({ ...results, rows: [{ ...row, tool: 'other' }] })).toBe(false)
+    expect(isResults({ ...results, rows: [{ ...row, seconds: [5.1, '5.3'] }] })).toBe(false)
+    expect([null, 'text', []].map(isResults)).toEqual([false, false, false])
+  })
+})
+
+describe('isTimed', () => {
+  it("takes hyperfine's runs", () => {
+    expect(isTimed({ results: [{ command: 'crush', times: [5.1, 5.3] }] })).toBe(true)
+  })
+
+  it('refuses an export without results, without times or with a time that is no number', () => {
+    expect([{}, { results: [{}] }, { results: [{ times: ['5.1'] }] }].map(isTimed)).toEqual([false, false, false])
+  })
+})

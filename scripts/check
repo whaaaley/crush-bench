@@ -8,4 +8,8 @@ lint() {
   canon check
 }
 
+test() {
+  vp test --run
+}
+
 "${1:?name a check, such as lint}"

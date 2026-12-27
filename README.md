@@ -87,10 +87,11 @@ Two settings in the workload configs look odd but are needed:
 
 ## Testing instructions
 
-Crush-bench has no test suite of its own; these commands check its code, each run from the repository root:
+These commands check its code, each run from the repository root:
 
 - `vp run typecheck`: types, with `tsc`.
 - `vp run lint`: lint, failing on any warning or unused disable comment.
+- `scripts/check test`: the tests of `src/results.ts`, which refuses results that lack a field.
 - `vp run check`: formatting and lint together, through `vp check`.
 
 ## Code style
