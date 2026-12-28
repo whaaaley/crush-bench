@@ -1,7 +1,7 @@
 export type Workload = { name: string; repo: string; commit: string; reporter: string; add: string[] }
 
 // Both tools are pinned, so the chart names versions anyone can check out.
-export const crushVersion = '0.3.13'
+export const crushVersion = '0.3.15'
 export const strykerVersion = '10.1.1'
 
 const stryker = [`@stryker-mutator/core@${strykerVersion}`, `@stryker-mutator/vitest-runner@${strykerVersion}`]
