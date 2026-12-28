@@ -91,7 +91,8 @@ These commands check its code, each run from the repository root:
 
 - `vp run typecheck`: types, with `tsc`.
 - `vp run lint`: lint, failing on any warning or unused disable comment.
-- `scripts/check test`: the tests of `src/results.ts`, which refuses results that lack a field.
+- `scripts/check test`: the tests of `src/results.ts`, which works out each fastest time and refuses results that lack a field.
+- `scripts/check cov`: the same tests with their coverage of everything in `src/`. `src/bench.ts` starts other programs and runs only in the benchmark itself, so it shows as not covered.
 - `vp run check`: formatting and lint together, through `vp check`.
 
 ## Code style

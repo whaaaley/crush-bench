@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { isTimed, type Results, type Row, type Tool } from './results.ts'
+import { isTimed, type Results, type Row, rowOf, type Tool } from './results.ts'
 import { crushVersion, strykerVersion, workloads } from './workloads.ts'
 
 const runsText = process.env['BENCH_RUNS'] ?? '3'
@@ -63,8 +63,7 @@ for (const { name, repo, commit, reporter, add } of workloads) {
   const [, vitePlus] = vitePlusVersionPattern.exec(run(cwd, 'vp', ['--version'])) ?? []
   if (!vitePlus) throw new Error(`vp --version in ${name} names no local vite-plus.`)
   for (const tool of ['crush', 'stryker'] as const) {
-    const seconds = secondsOf(cwd, tool, reporter, `${name}-${tool}`)
-    rows.push({ workload: name, node, vitePlus, tool, seconds, fastest: Math.min(...seconds) })
+    rows.push(rowOf({ workload: name, node, vitePlus, tool }, secondsOf(cwd, tool, reporter, `${name}-${tool}`)))
   }
 }
 

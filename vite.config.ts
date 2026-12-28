@@ -20,5 +20,8 @@ export default defineConfig({
       { files: ['workloads/**'], rules: { 'typescript/no-unsafe-call': 'off' } },
     ],
   },
-  test: { include: ['src/**/*.test.ts'] },
+  test: {
+    include: ['src/**/*.test.ts'],
+    coverage: { provider: 'istanbul', include: ['src/**/*.ts'], reporter: ['text-summary', 'lcov'] },
+  },
 })

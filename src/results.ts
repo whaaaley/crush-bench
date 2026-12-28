@@ -2,6 +2,9 @@ export type Tool = 'crush' | 'stryker'
 
 export type Row = { workload: string; node: string; vitePlus: string; tool: Tool; seconds: number[]; fastest: number }
 
+// A tool's row for one project, from the seconds each of its runs took.
+export const rowOf = (subject: Omit<Row, 'seconds' | 'fastest'>, seconds: number[]): Row => ({ ...subject, seconds, fastest: Math.min(...seconds) })
+
 export type Results = { date: string; crush: string; stryker: string; cpu: string; runs: number; rows: Row[] }
 
 type Fields = Record<string, unknown>
