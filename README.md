@@ -30,7 +30,7 @@ Each tool's output goes to a log in the `crush-bench-` work folder the benchmark
 A workload is one project both tools run on, and `src/workloads.ts` lists them:
 
 - **hono:** Hono at commit `676c8f8`, run with its one test file `src/utils/url.test.ts`.
-- **crush:** crush 0.3.13, the same version both workloads are run with, run with its one test file `src/utils/ast.test.ts`.
+- **crush:** crush 0.3.15, the same version both workloads are run with, run with its one test file `src/utils/ast.test.ts`.
 
 For each workload the benchmark clones the project into a new private `crush-bench-` folder under the system temp folder, checks out the commit, installs it and adds StrykerJS.
 Hono also gets a second clone of crush at that commit linked as a dependency, while the crush workload runs crush from its own cloned source.
@@ -39,20 +39,20 @@ The clones sit outside this repository because each project installs with its ow
 
 ## Results
 
-These are the times in `results.json`, measured on 2026-12-26 on a MacBook with an Apple M2, with crush 0.3.13 and StrykerJS 10.1.1.
+These are the times in `results.json`, measured on 2026-12-27 on a MacBook with an Apple M2, with crush 0.3.15 and StrykerJS 10.1.1.
 Each tool ran three times per project, and all times are in seconds.
 
 | Project | Runtime                   | Crush runs       | Crush fastest | StrykerJS runs      | StrykerJS fastest |
 | ------- | ------------------------- | ---------------- | ------------: | ------------------- | ----------------: |
-| hono    | Node 26.13.0, Vite+ 1.0.0 | 6.98, 4.93, 5.00 |          4.93 | 21.83, 21.29, 21.47 |             21.29 |
-| crush   | Node 26.13.0, Vite+ 1.9.0 | 5.65, 5.16, 5.22 |          5.16 | 9.83, 9.66, 9.75    |              9.66 |
+| hono    | Node 26.13.0, Vite+ 1.0.0 | 7.54, 5.28, 5.20 |          5.20 | 22.67, 22.31, 22.84 |             22.31 |
+| crush   | Node 26.13.0, Vite+ 1.9.0 | 6.05, 5.57, 5.44 |          5.44 | 10.34, 10.18, 10.23 |             10.18 |
 
 ## Takeaways
 
 These follow from the [Results](#results) table:
 
 - Crush's whole run is shorter than StrykerJS's on both projects, 4.3 times on hono and 1.9 times on crush itself.
-- Crush's first run on hono, the first command timed, took 2 seconds longer than its other two, most likely because the machine had not read those files before. The fastest run leaves that out.
+- Crush's first run on hono, the first command timed, took over 2 seconds longer than its other two. The fastest run leaves that out.
 - StrykerJS's three runs on one project are within 0.6 seconds of one another.
 
 ## Method

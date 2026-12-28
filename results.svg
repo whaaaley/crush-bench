@@ -1,25 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 266" role="img" aria-label="Crush compared with StrykerJS. Fastest of 3 runs, 2026-12-26, Apple M2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 266" role="img" aria-label="Crush compared with StrykerJS. Fastest of 3 runs, 2026-12-27, Apple M2">
 <style>.label, .value, .title, .heading { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .title { font-size: 14px; font-weight: 600 } .value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px } .heading { font-weight: 600; fill: #8c959f } .section { font: 600 13px ui-sans-serif, system-ui, sans-serif; fill: #6e7781 } .theirs { fill: #8c959f; fill-opacity: 0.6 } .ours { fill: #2f81f7 }</style>
 <text x="0" y="16" class="title">Crush compared with StrykerJS</text>
-<text x="720" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-26, Apple M2</text>
+<text x="720" y="16" text-anchor="end" class="label">Fastest of 3 runs, 2026-12-27, Apple M2</text>
 <rect x="0" y="29" width="12" height="12" rx="2" class="ours"/>
-<text x="18" y="40" class="label">crush v0.3.13</text>
+<text x="18" y="40" class="label">crush v0.3.15</text>
 <rect x="133" y="29" width="12" height="12" rx="2" class="theirs"/>
 <text x="151" y="40" class="label">StrykerJS 10.1.1</text>
 <text x="0" y="78" class="section">hono, one test file</text>
 <text x="0" y="102" class="heading">Time per whole run, in seconds (shorter is faster)</text>
 <text x="0" y="121" class="label">crush</text>
-<rect x="110" y="110" width="120.4" height="14" rx="3" class="ours"/>
-<text x="720" y="121" text-anchor="end" class="value">4.9 s</text>
+<rect x="110" y="110" width="121.3" height="14" rx="3" class="ours"/>
+<text x="720" y="121" text-anchor="end" class="value">5.2 s</text>
 <text x="0" y="143" class="label">StrykerJS</text>
 <rect x="110" y="132" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="143" text-anchor="end" class="value">21.3 s</text>
+<text x="720" y="143" text-anchor="end" class="value">22.3 s</text>
 <text x="0" y="180" class="section">crush, one test file</text>
 <text x="0" y="204" class="heading">Time per whole run, in seconds (shorter is faster)</text>
 <text x="0" y="223" class="label">crush</text>
-<rect x="110" y="212" width="277.8" height="14" rx="3" class="ours"/>
-<text x="720" y="223" text-anchor="end" class="value">5.2 s</text>
+<rect x="110" y="212" width="277.6" height="14" rx="3" class="ours"/>
+<text x="720" y="223" text-anchor="end" class="value">5.4 s</text>
 <text x="0" y="245" class="label">StrykerJS</text>
 <rect x="110" y="234" width="520.0" height="14" rx="3" class="theirs"/>
-<text x="720" y="245" text-anchor="end" class="value">9.7 s</text>
+<text x="720" y="245" text-anchor="end" class="value">10.2 s</text>
 </svg>

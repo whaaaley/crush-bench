@@ -6,20 +6,25 @@ const results = { date: '2026-12-26', crush: '0.3.15', stryker: '10.1.1', cpu: '
 
 const without = (fields: object, name: string): object => Object.fromEntries(Object.entries(fields).filter(([field]) => field !== name))
 
+// A value of the wrong kind for a field: a number where it holds text, a list or anything else, and text where it holds a number.
+const wrongFor = (value: unknown): unknown => (typeof value === 'number' ? '5' : 5)
+
 describe('isResults', () => {
   it('takes whole results, and rows of either tool', () => {
     expect(isResults(results)).toBe(true)
     expect(isResults({ ...results, rows: [row, { ...row, tool: 'stryker' }] })).toBe(true)
   })
 
-  it.each(Object.keys(results))('refuses results whose %s is missing or no such value', (name) => {
+  it.each(Object.entries(results))('refuses results whose %s is missing, null or of another kind', (name, value) => {
     expect(isResults(without(results, name))).toBe(false)
     expect(isResults({ ...results, [name]: null })).toBe(false)
+    expect(isResults({ ...results, [name]: wrongFor(value) })).toBe(false)
   })
 
-  it.each(Object.keys(row))('refuses a row whose %s is missing or no such value', (name) => {
+  it.each(Object.entries(row))('refuses a row whose %s is missing, null or of another kind', (name, value) => {
     expect(isResults({ ...results, rows: [row, without(row, name)] })).toBe(false)
     expect(isResults({ ...results, rows: [row, { ...row, [name]: null }] })).toBe(false)
+    expect(isResults({ ...results, rows: [row, { ...row, [name]: wrongFor(value) }] })).toBe(false)
   })
 
   it('refuses a tool it does not know, a time that is no number and what is no object', () => {
